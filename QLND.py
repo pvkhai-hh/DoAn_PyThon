@@ -50,8 +50,7 @@ class Login:
         self.entry_password.place(x=150, y=160)
 
         Button(root, text="Đăng nhập", command=self.login, font=('Times New Roman', 13), bg="#58D68D", width=10).place(x=70, y=230)
-        Button(root, text="Đăng ký" #,command=self.mo_form_dang_ky
-               ,font=('Times New Roman', 13), bg="#5DADE2", width=10).place(x=210, y=230)
+        Button(root, text="Đăng ký" ,command=self.mo_form_dang_ky,font=('Times New Roman', 13), bg="#5DADE2", width=10).place(x=210, y=230)
         self.entry_username.focus_set()
 
     def login(self):
@@ -177,6 +176,7 @@ class QuanLyThuoc:
             tab_control.add(tab_baocao, text="Báo cáo")
         else:
             tab_control.add(tab_banhang, text="Bán hàng")
+            tab_control.add(tab_khachhang, text="Khách hàng")
         tab_control.pack(fill="both", expand=True)
 
         # Gọi hàm giao diện tương ứng
@@ -187,6 +187,7 @@ class QuanLyThuoc:
             self.giao_dien_bao_cao(tab_baocao)
         else:
             self.giao_dien_ban_hang(tab_banhang)
+            self.giao_dien_khach_hang(tab_khachhang)
 
 
     # ===================== GIAO DIỆN QUẢN LÝ THUỐC =====================
@@ -404,30 +405,17 @@ class QuanLyThuoc:
             cursor.execute("SELECT DISTINCT mathuoc FROM chitiethd")
             used_data = [row[0] for row in cursor.fetchall()]
 
-            # -------------------------
-            # A) CẬP NHẬT + THÊM MỚI
-            # -------------------------
             for item in tree_data:
                 mathuoc = item[0]
 
                 if mathuoc in db_data:
                     # UPDATE nếu đã tồn tại
-                    cursor.execute("""
-                    UPDATE thuoc SET tenthuoc=%s, maloai=%s, donvitinh=%s,
-                        soluongton=%s, dongianhap=%s, dongiaban=%s, nhasanxuat=%s
-                    WHERE mathuoc=%s
-                """, (item[1], item[2], item[3], item[4], item[5], item[6], item[7], mathuoc))
+                    cursor.execute("""UPDATE thuoc SET tenthuoc=%s, maloai=%s, donvitinh=%s, soluongton=%s, dongianhap=%s, dongiaban=%s, nhasanxuat=%s
+                    WHERE mathuoc=%s""", (item[1], item[2], item[3], item[4], item[5], item[6], item[7], mathuoc))
                 else:
                     # INSERT nếu chưa có
-                    cursor.execute("""
-                    INSERT INTO thuoc (mathuoc, tenthuoc, maloai, donvitinh, 
-                        soluongton, dongianhap, dongiaban, nhasanxuat)
-                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
-                """, item)
-
-            # -------------------------
-            # B) XÓA NHỮNG mathuoc KO CÒN TRONG TREEVIEW
-            # -------------------------
+                    cursor.execute("""INSERT INTO thuoc (mathuoc, tenthuoc, maloai, donvitinh, soluongton, dongianhap, dongiaban, nhasanxuat)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""", item)
             for mathuoc in db_data:
                 if mathuoc not in [item[0] for item in tree_data]:
 
@@ -605,7 +593,8 @@ class QuanLyThuoc:
             conn = get_connection()
             cursor = conn.cursor()
 
-            query = """SELECT  t.mathuoc, t.tenthuoc, l.tenloai, t.donvitinh, t.soluongton, t.dongiaban FROM thuoc t INNER JOIN loaithuoc l ON t.maloai = l.maloai ORDER BY t.mathuoc"""
+            query = """SELECT  t.mathuoc, t.tenthuoc, l.tenloai, t.donvitinh, t.soluongton, t.dongiaban 
+            FROM thuoc t INNER JOIN loaithuoc l ON t.maloai = l.maloai ORDER BY t.mathuoc"""
 
             cursor.execute(query)
             rows = cursor.fetchall()
@@ -661,7 +650,8 @@ class QuanLyThuoc:
         )
             cursor = conn.cursor()
 
-            sql = """SELECT t.mathuoc, t.tenthuoc, l.tenloai, t.donvitinh, t.soluongton, t.dongiaban FROM THUOC t JOIN LOAITHUOC l ON t.maloai = l.maloai WHERE t.tenthuoc LIKE %s OR t.mathuoc LIKE %s"""
+            sql = """SELECT t.mathuoc, t.tenthuoc, l.tenloai, t.donvitinh, t.soluongton, t.dongiaban 
+            FROM THUOC t JOIN LOAITHUOC l ON t.maloai = l.maloai WHERE t.tenthuoc LIKE %s OR t.mathuoc LIKE %s"""
             cursor.execute(sql, (f"%{keyword}%", f"%{keyword}%"))
             results = cursor.fetchall()
             conn.close()
@@ -1195,7 +1185,8 @@ class QuanLyThuoc:
         self.cb_thoigian.grid(row=0, column=1, padx=10, pady=10)
 
         # ----- Nút tính -----
-        tk.Button(frame_main, text="Tính", font=("Times New Roman", 13, "bold"), bg="#D5F5E3", width=10, height=1, relief="ridge", command = self.tinh_bao_cao).grid(row=0, column=2, padx=10, pady=10)
+        tk.Button(frame_main, text="Tính", font=("Times New Roman", 13, "bold"), bg="#D5F5E3", width=10, height=1, relief="ridge"
+                  , command = self.tinh_bao_cao).grid(row=0, column=2, padx=10, pady=10)
 
         # ----- Khung Doanh thu -----
         frame_dt = tk.Frame(frame_main, bg="#D5F5E3", bd=1, relief="solid")
@@ -1238,9 +1229,9 @@ class QuanLyThuoc:
         cur = conn.cursor()
 
         loai = self.cb_thoigian.get()
-        if loai == "Chọn":
-            messagebox.showwarning("Cảnh báo", "Vui lòng chọn khoảng thời gian!")
-            return
+        # if loai == "Chọn":
+        #     messagebox.showwarning("Cảnh báo", "Vui lòng chọn khoảng thời gian!")
+        #     return
 
         # --- Xác định điều kiện thời gian ---
         today = datetime.date.today()
